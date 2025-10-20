@@ -46,32 +46,63 @@ const Results: React.FC = () => {
   };
 
   // Render live preview from structured nodes
-  const classMap = useMemo(() => {
-    // Mirror what Dashboard used for preview fidelity
-    if (state.styleMode === 'tailwind') {
-      return {
-        h1: 'text-3xl md:text-4xl font-bold mb-4',
-        h2: 'text-2xl font-semibold mt-6 mb-3',
-        h3: 'text-xl font-semibold mt-4 mb-2',
-        p: 'text-base leading-7 mb-4',
-        ul: 'list-disc list-inside space-y-1 mb-4',
-        ol: 'list-decimal list-inside space-y-1 mb-4',
-        li: 'mb-1',
-        table: 'w-full border-collapse mb-6',
-        th: 'border px-3 py-2 bg-gray-50 text-left text-sm font-medium',
-        td: 'border px-3 py-2 text-sm',
-        pre: 'bg-gray-900 text-gray-100 rounded-md p-4 overflow-x-auto mb-4',
-        code: 'bg-gray-100 text-gray-900 rounded px-1 py-0.5',
-        container: 'max-w-3xl mx-auto p-4 md:p-6',
-      } as const;
-    }
-    if (state.styleMode === 'css') {
-      return { h1: 'h1', h2: 'h2', h3: 'h3', p: 'paragraph', ul: 'ul', ol: 'ol', li: 'li', table: 'table', th: 'th', td: 'td', pre: 'pre', code: 'code', container: 'container' } as const;
-    }
+const classMap = useMemo(() => {
+  // Defensive: fallback to {} to prevent undefined property errors
+  const styleMode = state?.styleMode || 'tailwind';
+  const custom = state?.customMap || {};
+
+  if (styleMode === 'tailwind') {
     return {
-      h1: state.customMap.h1 || '', h2: state.customMap.h2 || '', h3: state.customMap.h3 || '', p: state.customMap.p || '', ul: state.customMap.ul || '', ol: state.customMap.ol || '', li: state.customMap.li || '', table: state.customMap.table || '', th: state.customMap.th || '', td: state.customMap.td || '', pre: state.customMap.pre || '', code: state.customMap.code || '', container: state.customMap.container || ''
+      h1: 'text-3xl md:text-4xl font-bold mb-4',
+      h2: 'text-2xl font-semibold mt-6 mb-3',
+      h3: 'text-xl font-semibold mt-4 mb-2',
+      p: 'text-base leading-7 mb-4',
+      ul: 'list-disc list-inside space-y-1 mb-4',
+      ol: 'list-decimal list-inside space-y-1 mb-4',
+      li: 'mb-1',
+      table: 'w-full border-collapse mb-6',
+      th: 'border px-3 py-2 bg-gray-50 text-left text-sm font-medium',
+      td: 'border px-3 py-2 text-sm',
+      pre: 'bg-gray-900 text-gray-100 rounded-md p-4 overflow-x-auto mb-4',
+      code: 'bg-gray-100 text-gray-900 rounded px-1 py-0.5',
+      container: 'max-w-3xl mx-auto p-4 md:p-6',
     } as const;
-  }, [state.styleMode, state.customMap]);
+  }
+  if (styleMode === 'css') {
+    return {
+      h1: 'h1',
+      h2: 'h2',
+      h3: 'h3',
+      p: 'paragraph',
+      ul: 'ul',
+      ol: 'ol',
+      li: 'li',
+      table: 'table',
+      th: 'th',
+      td: 'td',
+      pre: 'pre',
+      code: 'code',
+      container: 'container',
+    } as const;
+  }
+  // Defensive: always check custom's subprops
+  return {
+    h1: custom.h1 || '',
+    h2: custom.h2 || '',
+    h3: custom.h3 || '',
+    p: custom.p || '',
+    ul: custom.ul || '',
+    ol: custom.ol || '',
+    li: custom.li || '',
+    table: custom.table || '',
+    th: custom.th || '',
+    td: custom.td || '',
+    pre: custom.pre || '',
+    code: custom.code || '',
+    container: custom.container || '',
+  } as const;
+}, [state?.styleMode, state?.customMap]);
+
 
   const renderNode = (n: StructuredNode, idx: number) => {
     if (n.type === 'ul' || n.type === 'ol') {
